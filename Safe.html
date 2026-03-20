@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeCampus</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #000, #1a1a1a);
+    color: white;
+}
+
+/* Header */
+header {
+    text-align: center;
+    padding: 15px;
+    font-size: 22px;
+    color: red;
+    background: black;
+}
+
+/* Container */
+.container {
+    padding: 10px;
+}
+
+/* Card */
+.card {
+    background: #111;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 15px;
+    box-shadow: 0 0 15px rgba(255,0,0,0.4);
+}
+
+/* HELP Button */
+#helpBtn {
+    width: 150px;
+    height: 150px;
+    font-size: 26px;
+    border-radius: 50%;
+    background: red;
+    color: white;
+    border: none;
+    display: block;
+    margin: 20px auto;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 10px red; }
+    50% { box-shadow: 0 0 40px red; }
+    100% { box-shadow: 0 0 10px red; }
+}
+
+/* Input */
+input {
+    width: 45%;
+    padding: 10px;
+    margin: 5px 2%;
+    border-radius: 8px;
+    border: none;
+}
+
+/* Button */
+.btn {
+    width: 90%;
+    padding: 10px;
+    margin: 10px auto;
+    display: block;
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 8px;
+}
+
+/* List */
+li {
+    margin: 6px 0;
+    font-size: 14px;
+}
+
+/* Output */
+#output {
+    text-align: center;
+    margin-top: 10px;
+    color: lightgreen;
+}
+</style>
+</head>
+
+<body>
+
+<header>🚨 SafeCampus</header>
+
+<div class="container">
+
+    <!-- Emergency -->
+    <div class="card">
+        <h3 style="text-align:center;">Emergency</h3>
+        <button id="helpBtn">HELP</button>
+        <div id="output"></div>
+    </div>
+
+    <!-- Contacts -->
+    <div class="card">
+        <h3>Add Contact</h3>
+        <input type="text" id="name" placeholder="Name">
+        <input type="text" id="phone" placeholder="Phone">
+        <button class="btn" onclick="addContact()">Add Contact</button>
+        <ul id="contactList"></ul>
+    </div>
+
+    <!-- Helpline -->
+    <div class="card">
+        <h3>Emergency Helpline</h3>
+        <p>🚓 Police: 112</p>
+        <p>🚑 Ambulance: 108</p>
+    </div>
+
+</div>
+
+<script>
+// Contacts Storage
+let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+
+// Add Contact
+function addContact() {
+    let name = document.getElementById("name").value;
+    let phone = document.getElementById("phone").value;
+
+    if(name && phone){
+        contacts.push({name, phone});
+        localStorage.setItem("contacts", JSON.stringify(contacts));
+        displayContacts();
+    }
+}
+
+// Display Contacts
+function displayContacts() {
+    let list = document.getElementById("contactList");
+    list.innerHTML = "";
+
+    contacts.forEach((c, i) => {
+        let li = document.createElement("li");
+        li.innerHTML = `${c.name} - ${c.phone} 
+        <button onclick="deleteContact(${i})">❌</button>`;
+        list.appendChild(li);
+    });
+}
+
+// Delete Contact
+function deleteContact(i){
+    contacts.splice(i,1);
+    localStorage.setItem("contacts", JSON.stringify(contacts));
+    displayContacts();
+}
+
+displayContacts();
+
+// HELP Button
+document.getElementById("helpBtn").addEventListener("click", () => {
+
+    // Siren
+    let siren = new Audio("https://www.soundjay.com/misc/sounds/siren.wav");
+    siren.play();
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+
+            let lat = position.coords.latitude;
+            let lon = position.coords.longitude;
+
+            let link = `https://maps.google.com/?q=${lat},${lon}`;
+            let message = `🚨 EMERGENCY!\nMy Location: ${link}`;
+
+            document.getElementById("output").innerHTML =
+                "🚨 ALERT ACTIVATED!";
+
+            // WhatsApp
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`);
+
+            // Open Map
+            window.open(link);
+
+        }, () => {
+            alert("Location permission denied!");
+        });
+    }
+});
+</script>
+
+</body>
+</html>
